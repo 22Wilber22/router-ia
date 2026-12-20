@@ -37,6 +37,15 @@ events = queue.Queue()
 answers = queue.Queue()
 root = tk.Tk()
 tema.apply(root)
+if sys.platform == "darwin":
+    try:
+        from AppKit import NSApplication, NSImage
+    except ImportError:
+        pass
+    else:
+        icon = NSImage.alloc().initWithContentsOfFile_(str(base / "Router IA.app/Contents/Resources/Router.icns"))
+        if icon:
+            NSApplication.sharedApplication().setApplicationIconImage_(icon)
 AUTO_MODEL = "Automático"
 NO_MCP = "Sin consulta"
 root.title("Router IA")
