@@ -1,0 +1,13 @@
+{
+  "director":"gpt",
+  "equipo":["claude","gemini","gpt"],
+  "skills":["Divide el trabajo sin duplicar archivos. Conserva el comportamiento existente y añade pruebas cuando corresponda."],
+  "mcp":{},
+  "proveedores":{
+    "gpt":{"url":"https://api.openai.com/v1/chat/completions","clave":"OPENAI_API_KEY","modelos":["gpt-4.1-mini","gpt-4.1"],"salida":6000},
+    "claude":{"url":"https://api.anthropic.com/v1/messages","tipo":"anthropic","clave":"ANTHROPIC_API_KEY","modelos":["claude-sonnet-4-6"],"salida":4000},
+    "gemini":{"url":"https://generativelanguage.googleapis.com/v1beta/openai/chat/completions","clave":"GEMINI_API_KEY","modelos":["gemini-2.5-flash"],"salida":4000},
+    "local":{"url":"http://127.0.0.1:11434/v1/chat/completions","modelos":["qwen2.5-coder:7b"],"salida":4000},
+    "codex":{"tipo":"codex","modelos":["default"],"salida":0}
+  }
+}

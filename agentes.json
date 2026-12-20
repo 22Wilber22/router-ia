@@ -1,0 +1,46 @@
+{
+  "director": "codex",
+  "equipo": [
+    "claude",
+    "gemini"
+  ],
+  "skills": [
+    "Divide el trabajo sin duplicar archivos. Conserva el comportamiento existente y añade pruebas cuando corresponda."
+  ],
+  "mcp": {},
+  "proveedores": {
+    "codex": {
+      "tipo": "codex",
+      "modelos": [
+        "default"
+      ],
+      "salida": 0,
+      "reserva": 19000
+    },
+    "claude": {
+      "tipo": "claude",
+      "modelos": [
+        "sonnet",
+        "opus",
+        "haiku"
+      ],
+      "reserva": 3500
+    },
+    "gemini": {
+      "tipo": "agy",
+      "reserva": 25000,
+      "modelos": [
+        "gemini-helium-medium",
+        "gemini-helium-low",
+        "gemini-4-hydrogen-medium"
+      ]
+    },
+    "local": {
+      "url": "http://127.0.0.1:11434/v1/chat/completions",
+      "modelos": [
+        "qwen2.5-coder:7b"
+      ],
+      "salida": 4000
+    }
+  }
+}
