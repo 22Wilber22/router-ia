@@ -67,7 +67,7 @@ func (p Provider) ask(model, prompt string, limit int) (string, error) {
 		}
 		cmd := exec.CommandContext(ctx, p.Tipo, args...)
 		cmd.Dir = dir
-		cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME"), "USER=" + os.Getenv("USER"), "LOGNAME=" + os.Getenv("LOGNAME"), "TMPDIR=" + os.TempDir(), "LANG=en_US.UTF-8"}
+		cmd.Env = safeEnv()
 		cmd.Stdin = strings.NewReader(input)
 		cmd.Stderr = os.Stderr
 		b, e := cmd.Output()
@@ -121,4 +121,16 @@ func (p Provider) ask(model, prompt string, limit int) (string, error) {
 		return data.Content[0].Text, nil
 	}
 	return "", fmt.Errorf("sin respuesta de %s", model)
+}
+
+// Lista blanca de variables para no filtrar claves API a subprocesos externos.
+func safeEnv() []string {
+	return []string{
+		"PATH=" + os.Getenv("PATH"),
+		"HOME=" + os.Getenv("HOME"),
+		"USER=" + os.Getenv("USER"),
+		"LOGNAME=" + os.Getenv("LOGNAME"),
+		"TMPDIR=" + os.TempDir(),
+		"LANG=en_US.UTF-8",
+	}
 }

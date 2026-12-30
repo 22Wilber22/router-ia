@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de Python
+        run: pip install -r requirements.txt
+
+      - name: Compilar motor Go
+        run: go build -o router .
+
+      - name: Pruebas Go (con -race)
+        run: go test -race -v ./...
+
+      - name: Pruebas Python
+        run: python3 -m unittest discover -v
+
+      - name: Validar sintaxis del lanzador macOS
+        if: runner.os == 'macOS'
+        run: zsh -n "Router IA.app/Contents/MacOS/Router"
+
+      - name: Smoke test modo simulación
+        run: ./router -config agentes.example.json -demo "smoke ci"

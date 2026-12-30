@@ -28,3 +28,16 @@ class QueueTests(unittest.TestCase):
         reset=datetime.now().astimezone()+timedelta(seconds=45)
         self.assertEqual(next_check({"a":[("300",20,reset)]}),reset.timestamp()+5)
         self.assertAlmostEqual(next_check({})-time.time(),300,delta=1)
+
+    def test_empty_args_and_orphan_recovery(self):
+        with tempfile.TemporaryDirectory() as folder:
+            q = Queue(folder)
+            q.wait({"args": []}, 0)
+            claimed = q.claim()
+            self.assertIsNotNone(claimed)
+            q.db.close()
+            # Reabrir debe recuperar la tarea huérfana (due IS NULL -> due=0)
+            q2 = Queue(folder)
+            recovered = q2.claim()
+            self.assertIsNotNone(recovered)
+            q2.db.close()

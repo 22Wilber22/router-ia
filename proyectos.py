@@ -1,3 +1,4 @@
+import os
 import re
 import tempfile
 from pathlib import Path
@@ -27,18 +28,35 @@ def destination(text):
     return str(path.resolve())
 
 
+def projects_dir():
+    configured = os.environ.get("ROUTER_IA_PROJECTS_DIR", "").strip()
+    return Path(configured).expanduser() if configured else Path.home() / "Documents" / "Codex"
+
+
 def new_project():
-    parent = Path.home() / "Documents" / "Codex"
-    parent.mkdir(parents=True,exist_ok=True)
-    return tempfile.mkdtemp(prefix="proyecto-",dir=parent)
+    parent = projects_dir()
+    parent.mkdir(parents=True, exist_ok=True)
+    return tempfile.mkdtemp(prefix="proyecto-", dir=parent)
+
+
+def _is_safe_project_file(root_resolved, rel_name):
+    candidate = root_resolved / rel_name
+    if candidate.is_symlink() or not candidate.is_file():
+        return False
+    try:
+        resolved = candidate.resolve(strict=True)
+    except OSError:
+        return False
+    return resolved.is_relative_to(root_resolved)
 
 
 def mentioned_files(path, text):
     if path == GENERAL:
         return []
+    root_resolved = Path(path).resolve()
     names = re.findall(r'(?<![\w./-])([\w-]+(?:/[\w-]+)*\.[a-zA-Z0-9]+)(?![\w/-])',text)
     if re.search(r'(?i)\breadme\b',text):
         names.append("README.md")
     allowed = {".md",".txt",".py",".go",".js",".jsx",".ts",".tsx",".css",".html",".rs",".java",".swift"}
     return [name for name in dict.fromkeys(names)
-            if Path(name).suffix.lower() in allowed and (Path(path)/name).is_file()]
+            if Path(name).suffix.lower() in allowed and _is_safe_project_file(root_resolved, name)]

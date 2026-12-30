@@ -21,6 +21,7 @@ func (t Tool) call() (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, t.Comando[0], t.Comando[1:]...)
+	cmd.Env = safeEnv()
 	in, e := cmd.StdinPipe()
 	if e != nil {
 		return "", e
