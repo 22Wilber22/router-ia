@@ -56,7 +56,15 @@ func main() {
 	demo := flag.Bool("demo", false, "simulación sin IA")
 	apply := flag.Bool("aplicar", false, "confirmar cada escritura")
 	ui := flag.Bool("panel", false, "eventos JSON para la interfaz")
+	webEvents := flag.Bool("web-events", false, "incluir archivos propuestos en eventos JSON")
+	web := flag.Bool("web", false, "iniciar interfaz web local en 127.0.0.1")
+	webAddr := flag.String("addr", "127.0.0.1:0", "dirección local para -web")
+	noOpen := flag.Bool("no-open", false, "no abrir navegador automáticamente")
 	flag.Parse()
+	if *web {
+		check(runWeb(*config, *webAddr, *noOpen))
+		return
+	}
 	goal := strings.Join(flag.Args(), " ")
 	require(goal != "", "Indica una tarea")
 	b, e := os.ReadFile(*config)
@@ -227,6 +235,14 @@ func main() {
 			if !*ui {
 				fmt.Printf("%q → %q\n", name, data)
 			}
+		}
+		if *ui && *webEvents {
+			fmt.Println(encode(map[string]any{
+				"agente":   jobs[i].Agente,
+				"modelo":   jobs[i].Modelo,
+				"resumen":  r.Resumen,
+				"archivos": r.Archivos,
+			}))
 		}
 	}
 	if *apply {

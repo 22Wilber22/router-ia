@@ -5,12 +5,14 @@ from proyectos import project_key, GENERAL
 class Chats:
     def __init__(self, db):
         self.db = db
+        db.execute("PRAGMA foreign_keys=ON")
         db.executescript("""
             CREATE TABLE IF NOT EXISTS chats(
                 id INTEGER PRIMARY KEY, project TEXT NOT NULL, title TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS turns(
                 id INTEGER PRIMARY KEY, chat INTEGER NOT NULL REFERENCES chats(id),
-                question TEXT NOT NULL, demo INTEGER NOT NULL, state TEXT NOT NULL);
+                question TEXT NOT NULL, demo INTEGER NOT NULL,
+                state TEXT NOT NULL CHECK(length(trim(state)) > 0));
             CREATE TABLE IF NOT EXISTS replies(
                 id INTEGER PRIMARY KEY, turn INTEGER NOT NULL REFERENCES turns(id),
                 author TEXT NOT NULL, body TEXT NOT NULL);
@@ -20,6 +22,8 @@ class Chats:
             CREATE INDEX IF NOT EXISTS by_chat ON turns(chat,id);
             CREATE INDEX IF NOT EXISTS by_turn ON replies(turn,id);
         """)
+        with self.db:
+            self.db.execute("UPDATE turns SET state='Interrumpido' WHERE state='En curso'")
 
     def create(self, path):
         with self.db:

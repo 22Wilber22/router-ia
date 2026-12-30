@@ -16,14 +16,20 @@ class Queue:
         path = Path(folder) / ".cola.sqlite"
         os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600))
         self.db = sqlite3.connect(path)
+        self.db.execute("PRAGMA foreign_keys=ON")
         self.db.execute("PRAGMA secure_delete=ON")
         self.db.execute("CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, due REAL, title TEXT, payload TEXT)")
+        # Recuperar tareas huérfanas que quedaron reclamadas (due IS NULL) tras un cierre inesperado.
+        with self.db:
+            self.db.execute("UPDATE tasks SET due=0 WHERE due IS NULL")
 
     def wait(self, job, due, current=None):
+        args = job.get("args") or []
+        title = str(args[-1])[:75] if args else "Sin título"
         with self.db:
             if current is None:
                 self.db.execute("INSERT INTO tasks(due,title,payload) VALUES(?,?,?)",
-                                (due, job["args"][-1][:75], json.dumps(job)))
+                                (due, title, json.dumps(job)))
             else:
                 self.db.execute("UPDATE tasks SET due=? WHERE id=?", (due,current))
 

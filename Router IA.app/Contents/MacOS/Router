@@ -1,4 +1,12 @@
 #!/bin/zsh
 cd "${0:A:h}/../../.."
 export PATH="$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:$PATH"
-exec /opt/anaconda3/bin/python3 -I panel.py "$@"
+PYTHON_BIN="./.venv/bin/python3"
+if [ ! -x "$PYTHON_BIN" ]; then
+  PYTHON_BIN="$(command -v python3 || true)"
+fi
+if [ -z "$PYTHON_BIN" ]; then
+  echo "Error: no se encontró python3 en .venv ni en PATH." >&2
+  exit 1
+fi
+exec "$PYTHON_BIN" -I panel.py "$@"

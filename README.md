@@ -1,19 +1,51 @@
 # Router IA para Mac
 
-Router IA organiza conversaciones por proyecto y reparte tareas entre Codex, Claude, Gemini y modelos locales.
+Router IA organiza conversaciones por proyecto y reparte tareas entre Codex, Claude, Gemini y modelos locales. Incluye un panel de escritorio en Tk y una interfaz web embebida que se abre en el navegador.
 
-## Primer inicio desde GitHub
+Este proyecto se publica bajo la [licencia MIT](LICENSE).
 
-Necesitas Go 1.27.4 o posterior y Python 3.12 con Tk y Pillow. Desde la raíz del repositorio, compila el motor y abre la interfaz.
+## Inicio rápido
+
+Necesitas Go 1.27.4 o posterior. Python 3.12 con Tk y Pillow hace falta solo para el panel de escritorio. La interfaz web funciona con el binario de Go.
 
 ```sh
+cp agentes.example.json agentes.json
 go build -o router .
+./router -web
+```
+
+`./router -web` sirve la interfaz en `127.0.0.1`, genera un token de sesión y abre el navegador. Para no abrir el navegador automáticamente:
+
+```sh
+./router -web -no-open
+```
+
+Para el panel de escritorio:
+
+```sh
+python3 -m pip install -r requirements.txt
 python3 -I panel.py
 ```
 
-Instala e inicia sesión en las CLI que vayas a utilizar. La configuración inicial usa `codex`, `claude` y `agy`. Para probar sin utilizar las suscripciones, marca **Simular sin IA** antes de enviar el primer mensaje.
+Instala e inicia sesión en las CLI que vayas a utilizar. La configuración inicial usa `codex`, `claude` y `agy`. Para probar sin utilizar las suscripciones, activa **Simular** en la web o marca **Simular sin IA** en el panel antes de enviar el primer mensaje.
 
-Después de compilar también puedes abrir **Router IA.app** dentro de esta carpeta. Mantén todos los archivos juntos. El motor usa Go y el panel usa Tk con el Python instalado en /opt/anaconda3/bin/python3.
+Después de compilar también puedes abrir **Router IA.app** dentro de esta carpeta. Mantén todos los archivos juntos. El lanzador usa `.venv/bin/python3` si existe y, si no, el `python3` del PATH.
+
+## Interfaz web
+
+La interfaz web muestra las conversaciones, el proyecto activo, las respuestas de cada agente y el diff propuesto antes de guardar un archivo.
+
+![Interfaz web de Router IA en tema oscuro](docs/web-dark.png)
+
+En modo simulación cada agente propone un archivo de ejemplo. Revisa el diff y pulsa **Guardar archivo** o **Descartar**.
+
+![Chat web con respuestas simuladas y diff de archivos](docs/web-chat.png)
+
+El tema claro y el panel de ajustes permiten revisar agentes, modelos, instrucciones compartidas y consultas MCP.
+
+![Ajustes de Router IA en tema claro](docs/web-light.png)
+
+## Primer inicio desde GitHub
 
 1. Escribe en **General** sin seleccionar carpeta. Para trabajar en un proyecto existente, escribe por ejemplo `Trabaja en /ruta/al/proyecto y actualiza el README`. Usa comillas si la ruta contiene espacios. También puedes pegar la ruta en su propia línea.
 2. Elige el orquestador y marca los agentes. Puedes incluir al director. La opción **Automático** delega la elección entre los permitidos en agentes.json. El director usa el primero para planificar. Puedes escribir otro identificador compatible.
@@ -65,7 +97,7 @@ Las instrucciones editadas en pantalla valen para la tarea. Para conservarlas us
 
 Desde esta carpeta ejecuta `./router -demo "Crear un blog"` o `./router -director codex -equipo claude,gemini "Proponer una arquitectura"`. Añade -leer con rutas relativas separadas por comas y -aplicar para confirmar escrituras. La configuración anterior de API está en api.json. Solo se utiliza si la eliges expresamente con -config api.json y puede generar cargos.
 
-Compila con Go 1.27 usando `go build .`. Ejecuta `go test ./...` para pruebas sin consumo. La prueba opcional `ROUTER_LIVE=1 go test -run TestLive -count=1` consume cuota de Claude y Gemini.
+Compila con Go 1.27 usando `go build .`. Ejecuta `go test ./...` y `python3 -m unittest discover -v` para pruebas sin consumo. También puedes usar `make test`. La prueba opcional `ROUTER_LIVE=1 go test -run TestLive -count=1` consume cuota de Claude y Gemini.
 
 ## Presupuesto de tokens
 
@@ -100,3 +132,7 @@ Con **Repartir según cuota** activo y la simulación desactivada, si ningún ag
 Mantén el panel abierto y el Mac despierto para ejecutar sin intervención. Puedes minimizarlo. Si lo cierras, la espera continúa al volver a abrirlo. El panel procesa una tarea a la vez. Si hay cambios de archivos, la cola espera tu aprobación o descarte. El router no ejecuta automáticamente instrucciones propuestas por los modelos.
 
 La cola guarda en .cola.sqlite el texto, las imágenes, las rutas y la configuración de la tarea en tu Mac, sin cifrado adicional. No compartas ese archivo. Los archivos de proyecto se leen al ejecutar, y las consultas MCP se vuelven a ejecutar si hay que volver a planificar. Usa solo consultas sin efectos secundarios. Las tareas completadas o retiradas se eliminan de la cola.
+
+## Licencia
+
+Router IA se distribuye bajo la licencia MIT. Consulta el archivo [LICENSE](LICENSE).
